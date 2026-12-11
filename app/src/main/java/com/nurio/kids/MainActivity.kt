@@ -19,10 +19,8 @@ import com.nurio.kids.ui.screens.*
 import com.nurio.kids.ui.theme.NurioTheme
 
 class MainActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContent {
             NurioTheme {
                 NurioKidsApp()
@@ -33,12 +31,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun NurioKidsApp() {
-
     val context = LocalContext.current
-
-    val preferencesManager = remember {
-        PreferencesManager(context)
-    }
+    val preferencesManager = remember { PreferencesManager(context) }
 
     var profile by remember {
         mutableStateOf(preferencesManager.getProfile())
@@ -53,9 +47,16 @@ fun NurioKidsApp() {
         preferencesManager.saveProfile(newProfile)
     }
 
-    BackHandler(
-        enabled = currentScreen != AppScreen.HOME
-    ) {
+    fun completeLesson() {
+        updateProfile(
+            profile.copy(
+                completedLessons = profile.completedLessons + 1,
+                stars = profile.stars + 1
+            )
+        )
+    }
+
+    BackHandler(enabled = currentScreen != AppScreen.HOME) {
         currentScreen = AppScreen.HOME
     }
 
@@ -63,9 +64,7 @@ fun NurioKidsApp() {
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
 
             if (currentScreen != AppScreen.HOME) {
                 Row(
@@ -98,41 +97,75 @@ fun NurioKidsApp() {
             ) {
                 when (currentScreen) {
 
-                    AppScreen.HOME -> {
-                        HomeScreen(
-                            profile = profile,
-                            onNavigate = { screen ->
-                                currentScreen =
-                                    AppScreen.values().firstOrNull {
-                                        it.name == screen
-                                    } ?: AppScreen.HOME
-                            }
-                        )
-                    }
+                    AppScreen.HOME -> HomeScreen(
+                        profile = profile,
+                        onNavigate = { screen ->
+                            currentScreen =
+                                AppScreen.values().firstOrNull {
+                                    it.name == screen
+                                } ?: AppScreen.HOME
+                        }
+                    )
 
-                    AppScreen.PROFILE -> {
-                        ProfileScreen(
-                            profile = profile,
-                            onSave = { newProfile ->
-                                updateProfile(newProfile)
-                                currentScreen = AppScreen.HOME
-                            }
-                        )
-                    }
+                    AppScreen.PROFILE -> ProfileScreen(
+                        profile = profile,
+                        onSave = { newProfile ->
+                            updateProfile(newProfile)
+                            currentScreen = AppScreen.HOME
+                        }
+                    )
 
-                    AppScreen.LEARNING -> {
-                        LearningScreen(
-                            onLessonCompleted = {
-                                updateProfile(
-                                    profile.copy(
-                                        completedLessons =
-                                            profile.completedLessons + 1,
-                                        stars = profile.stars + 1
-                                    )
-                                )
-                            }
-                        )
-                    }
+                    AppScreen.LEARNING -> LearningScreen(
+                        onNavigate = { screen ->
+                            currentScreen =
+                                AppScreen.values().firstOrNull {
+                                    it.name == screen
+                                } ?: AppScreen.LEARNING
+                        },
+                        onLessonCompleted = {
+                            completeLesson()
+                        }
+                    )
+
+                    AppScreen.ARABIC -> ArabicLearningScreen(
+                        onLessonCompleted = { completeLesson() }
+                    )
+
+                    AppScreen.ENGLISH -> EnglishLearningScreen(
+                        onLessonCompleted = { completeLesson() }
+                    )
+
+                    AppScreen.MATH -> MathLearningScreen(
+                        onLessonCompleted = { completeLesson() }
+                    )
+
+                    AppScreen.SCIENCE -> ScienceLearningScreen(
+                        onLessonCompleted = { completeLesson() }
+                    )
+
+                    AppScreen.GEOGRAPHY -> GeographyLearningScreen(
+                        onLessonCompleted = { completeLesson() }
+                    )
+
+                    AppScreen.COMPUTER -> ComputerLearningScreen(
+                        onLessonCompleted = { completeLesson() }
+                    )
+
+                    AppScreen.LIFE_SKILLS -> LifeSkillsScreen(
+                        onLessonCompleted = { completeLesson() }
+                    )
+
+                    AppScreen.ARTS -> ArtsLearningScreen(
+                        onLessonCompleted = { completeLesson() }
+                    )
+
+                    AppScreen.VALUES -> ValuesLearningScreen(
+                        onLessonCompleted = { completeLesson() }
+                    )
+
+                    AppScreen.ISLAMIC -> IslamicLearningScreen(
+                        onLessonCompleted = { completeLesson() }
+                    )
 
                     AppScreen.GAMES -> GamesScreen()
 
