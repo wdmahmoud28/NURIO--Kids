@@ -1,107 +1,121 @@
 package com.nurio.kids.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nurio.kids.ui.theme.NurioPurple
 
-private data class Lesson(
+data class NurioSubject(
     val title: String,
     val description: String,
-    val emoji: String
+    val emoji: String,
+    val screen: String
+)
+
+private val nurioSubjects = listOf(
+    NurioSubject("اللغة العربية", "الحروف والإملاء والقراءة وتكوين الجمل", "📚", "ARABIC"),
+    NurioSubject("اللغة الإنجليزية", "الحروف والكلمات والقواعد والمحادثة", "🔤", "ENGLISH"),
+    NurioSubject("الرياضيات", "الأرقام والحساب والهندسة والتفكير", "🔢", "MATH"),
+    NurioSubject("العلوم", "الإنسان والحيوانات والنباتات والفضاء", "🔬", "SCIENCE"),
+    NurioSubject("الجغرافيا", "الأرض والقارات والسودان والخرائط", "🌍", "GEOGRAPHY"),
+    NurioSubject("الحاسوب والتكنولوجيا", "الحاسوب والإنترنت والبرمجة والسلامة الرقمية", "💻", "COMPUTER"),
+    NurioSubject("المهارات الحياتية والصحة", "النظافة والغذاء والسلامة وإدارة الوقت", "🌱", "LIFE_SKILLS"),
+    NurioSubject("الفنون والإبداع", "الألوان والرسم والتصميم والأشغال اليدوية", "🎨", "ARTS"),
+    NurioSubject("القيم والأخلاق", "الصدق والأمانة والاحترام والتعاون", "⭐", "VALUES"),
+    NurioSubject("التربية الإسلامية", "القرآن والصلاة والأخلاق والسيرة النبوية", "🕌", "ISLAMIC")
 )
 
 @Composable
 fun LearningScreen(
-    onLessonCompleted: () -> Unit
+    onNavigate: (String) -> Unit,
+    onLessonCompleted: () -> Unit = {}
 ) {
-    val lessons = listOf(
-        Lesson("الحروف العربية", "تعلم الحروف بطريقة ممتعة", "🔤"),
-        Lesson("الأرقام", "تعلم العد من 1 إلى 20", "🔢"),
-        Lesson("اللغة الإنجليزية", "تعلم كلمات إنجليزية جديدة", "🌍"),
-        Lesson("العلوم", "اكتشف العالم من حولك", "🔬"),
-        Lesson("الحساب", "تمارين جمع وطرح بسيطة", "➕")
-    )
-
-    var completedLessons by remember {
-        mutableStateOf(setOf<String>())
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "📚 عالم التعليم",
+            text = "📚 عالم NURIO التعليمي",
             fontSize = 25.sp
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
-
         Text(
-            text = "أنجز الدروس واجمع النجوم!",
+            text = "اختر المادة التي تريد تعلمها، واستمتع بالدروس والاختبارات.",
             fontSize = 16.sp
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         Text(
-            text = "الدروس المكتملة: ${completedLessons.size}/${lessons.size}"
+            text = "المناهج التعليمية",
+            fontSize = 20.sp
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            items(lessons) { lesson ->
-                val isCompleted = lesson.title in completedLessons
-
-                Card(
-                    modifier = Modifier.fillMaxWidth()
+        nurioSubjects.forEachIndexed { index, subject ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Text(
+                        text = subject.emoji,
+                        fontSize = 30.sp
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
                     Column(
-                        modifier = Modifier.padding(16.dp)
+                        modifier = Modifier.weight(1f)
                     ) {
                         Text(
-                            text = "${lesson.emoji} ${lesson.title}",
-                            fontSize = 19.sp
+                            text = "${index + 1}. ${subject.title}",
+                            fontSize = 17.sp
                         )
+
+                        Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
-                            text = lesson.description,
-                            fontSize = 14.sp
+                            text = subject.description,
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
 
-                        Button(
-                            onClick = {
-                                if (!isCompleted) {
-                                    completedLessons =
-                                        completedLessons + lesson.title
-                                    onLessonCompleted()
-                                }
-                            },
-                            enabled = !isCompleted,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = NurioPurple
-                            )
-                        ) {
-                            Text(
-                                if (isCompleted) "تم الإنجاز ✓"
-                                else "إكمال الدرس"
-                            )
-                        }
+                    Button(
+                        onClick = {
+                            onNavigate(subject.screen)
+                        },
+                        contentPadding = PaddingValues(
+                            horizontal = 12.dp,
+                            vertical = 8.dp
+                        )
+                    ) {
+                        Text("ابدأ")
                     }
                 }
             }
         }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = "🌟 تعلم كل يوم، واكتشف شيئاً جديداً!",
+            fontSize = 17.sp
+        )
     }
 }
