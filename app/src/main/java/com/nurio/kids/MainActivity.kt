@@ -110,6 +110,16 @@ fun NurioKidsApp() {
                         )
                     }
 
+                    AppScreen.PROFILE -> {
+                        ProfileScreen(
+                            profile = profile,
+                            onSave = { newProfile ->
+                                updateProfile(newProfile)
+                                currentScreen = AppScreen.HOME
+                            }
+                        )
+                    }
+
                     AppScreen.LEARNING -> {
                         LearningScreen(
                             onLessonCompleted = {
@@ -124,25 +134,15 @@ fun NurioKidsApp() {
                         )
                     }
 
-                    AppScreen.GAMES -> {
-                        GamesScreen()
-                    }
+                    AppScreen.GAMES -> GamesScreen()
 
-                    AppScreen.APPS -> {
-                        AppsScreen()
-                    }
+                    AppScreen.APPS -> AppsScreen()
 
-                    AppScreen.SCREEN_TIME -> {
-                        ScreenTimeScreen()
-                    }
+                    AppScreen.SCREEN_TIME -> ScreenTimeScreen()
 
-                    AppScreen.PARENT -> {
-                        ParentScreen()
-                    }
+                    AppScreen.PARENT -> ParentScreen()
 
-                    AppScreen.SETTINGS -> {
-                        SettingsScreen()
-                    }
+                    AppScreen.SETTINGS -> SettingsScreen()
                 }
             }
         }
