@@ -7,13 +7,11 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -34,7 +32,9 @@ private data class ArabicSentence(
 )
 
 @Composable
-fun ArabicLearningScreen() {
+fun ArabicLearningScreen(
+    onLessonCompleted: () -> Unit = {}
+) {
 
     val sections = listOf(
         "الحروف", "الحركات", "الكلمات",
@@ -372,12 +372,16 @@ fun ArabicLearningScreen() {
 
                     Button(
                         onClick = {
-                            spellingMessage =
-                                if (spellingAnswer.trim() == target) {
-                                    "ممتاز! إجابة صحيحة ⭐"
-                                } else {
-                                    "حاول مرة أخرى، ركز في الحروف."
+                            val correct = spellingAnswer.trim() == target
+
+                            if (correct) {
+                                if (spellingMessage != "ممتاز! إجابة صحيحة ⭐") {
+                                    onLessonCompleted()
                                 }
+                                spellingMessage = "ممتاز! إجابة صحيحة ⭐"
+                            } else {
+                                spellingMessage = "حاول مرة أخرى، ركز في الحروف."
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -459,12 +463,17 @@ fun ArabicLearningScreen() {
 
                     Button(
                         onClick = {
-                            sentenceMessage =
-                                if (sentenceAnswer == correctWords) {
-                                    "أحسنت! جملة صحيحة ⭐"
-                                } else {
-                                    "ليس الترتيب الصحيح بعد، حاول مجدداً."
+                            val correct = sentenceAnswer == correctWords
+
+                            if (correct) {
+                                if (sentenceMessage != "أحسنت! جملة صحيحة ⭐") {
+                                    onLessonCompleted()
                                 }
+                                sentenceMessage = "أحسنت! جملة صحيحة ⭐"
+                            } else {
+                                sentenceMessage =
+                                    "ليس الترتيب الصحيح بعد، حاول مجدداً."
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -538,7 +547,7 @@ fun ArabicLearningScreen() {
                     }
 
                     Text(
-                        "أين ذهب أحمد؟ (في القصة الأولى)",
+                        "ما المكان المذكور في القصة؟",
                         fontSize = 17.sp
                     )
 
@@ -554,12 +563,17 @@ fun ArabicLearningScreen() {
 
                     Button(
                         onClick = {
-                            readingMessage =
-                                if (readingAnswer.trim() == story.third) {
-                                    "إجابة صحيحة! أحسنت ⭐"
-                                } else {
-                                    "حاول مرة أخرى، اقرأ النص جيداً."
+                            val correct = readingAnswer.trim() == story.third
+
+                            if (correct) {
+                                if (readingMessage != "إجابة صحيحة! أحسنت ⭐") {
+                                    onLessonCompleted()
                                 }
+                                readingMessage = "إجابة صحيحة! أحسنت ⭐"
+                            } else {
+                                readingMessage =
+                                    "حاول مرة أخرى، اقرأ النص جيداً."
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
