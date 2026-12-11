@@ -54,6 +54,12 @@ fun HomeScreen(
                 )
 
                 Text(
+                    text = "العمر: ${profile.age} سنة",
+                    color = Color.White,
+                    fontSize = 16.sp
+                )
+
+                Text(
                     text = "⭐ ${profile.stars} نجمة",
                     color = Color.White,
                     fontSize = 17.sp
@@ -67,17 +73,9 @@ fun HomeScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "اكتشف عالمك",
-            fontSize = 21.sp,
-            fontWeight = FontWeight.Bold,
-            color = NurioDark
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
+        HomeMenuButton("👤 ملف الطفل", "PROFILE", onNavigate)
         HomeMenuButton("📚 التعليم", "LEARNING", onNavigate)
         HomeMenuButton("🎮 الألعاب", "GAMES", onNavigate)
         HomeMenuButton("📱 التطبيقات", "APPS", onNavigate)
