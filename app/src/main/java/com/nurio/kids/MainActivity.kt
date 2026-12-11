@@ -15,7 +15,24 @@ import androidx.compose.ui.platform.LocalContext
 import com.nurio.kids.data.local.PreferencesManager
 import com.nurio.kids.data.models.KidProfile
 import com.nurio.kids.navigation.AppScreen
-import com.nurio.kids.ui.screens.*
+import com.nurio.kids.ui.screens.HomeScreen
+import com.nurio.kids.ui.screens.ProfileScreen
+import com.nurio.kids.ui.screens.LearningScreen
+import com.nurio.kids.ui.screens.ArabicLearningScreen
+import com.nurio.kids.ui.screens.EnglishLearningScreen
+import com.nurio.kids.ui.screens.MathLearningScreen
+import com.nurio.kids.ui.screens.ScienceLearningScreen
+import com.nurio.kids.ui.screens.GeographyLearningScreen
+import com.nurio.kids.ui.screens.ComputerLearningScreen
+import com.nurio.kids.ui.screens.LifeSkillsScreen
+import com.nurio.kids.ui.screens.ArtsLearningScreen
+import com.nurio.kids.ui.screens.ValuesLearningScreen
+import com.nurio.kids.ui.screens.IslamicLearningScreen
+import com.nurio.kids.ui.screens.GamesScreen
+import com.nurio.kids.ui.screens.AppsScreen
+import com.nurio.kids.ui.screens.ScreenTimeScreen
+import com.nurio.kids.ui.screens.ParentScreen
+import com.nurio.kids.ui.screens.SettingsScreen
 import com.nurio.kids.ui.theme.NurioTheme
 
 class MainActivity : ComponentActivity() {
