@@ -7,7 +7,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,7 +20,9 @@ private data class MathExercise(
 )
 
 @Composable
-fun MathLearningScreen() {
+fun MathLearningScreen(
+    onLessonCompleted: () -> Unit = {}
+) {
 
     val sections = listOf(
         "الأرقام",
@@ -255,6 +256,10 @@ fun MathLearningScreen() {
                 )
             )
         )
+    }
+
+    var completedSections by remember {
+        mutableStateOf(setOf<String>())
     }
 
     var questionIndex by remember(section) {
@@ -495,6 +500,12 @@ fun MathLearningScreen() {
                     if (questionIndex < currentExercises.lastIndex) {
                         questionIndex++
                     } else {
+                        if (section !in completedSections) {
+                            completedSections =
+                                completedSections + section
+                            onLessonCompleted()
+                        }
+
                         questionIndex = 0
                         score = 0
                     }
@@ -510,7 +521,7 @@ fun MathLearningScreen() {
             ) {
                 Text(
                     if (questionIndex == currentExercises.lastIndex) {
-                        "إنهاء الاختبار والبدء من جديد"
+                        "إنهاء القسم والبدء من جديد"
                     } else {
                         "السؤال التالي"
                     }
@@ -528,6 +539,11 @@ fun MathLearningScreen() {
             Text(
                 "واصل التعلم حتى تصبح بطل الرياضيات!",
                 fontSize = 15.sp
+            )
+
+            Text(
+                "الأقسام المكتملة: ${completedSections.size} من ${sections.size}",
+                fontSize = 16.sp
             )
         }
     }
