@@ -1,6 +1,7 @@
 package com.nurio.kids.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -29,9 +30,29 @@ private data class EnglishWord(
     val emoji: String
 )
 
-@Composable
-fun EnglishLearningScreen() {
+private data class EnglishGrammarQuestion(
+    val sentence: String,
+    val answer: String,
+    val translation: String
+)
 
+private data class EnglishSentence(
+    val words: List<String>,
+    val sentence: String,
+    val translation: String
+)
+
+private data class EnglishStory(
+    val title: String,
+    val text: String,
+    val firstSentence: String,
+    val translation: String
+)
+
+@Composable
+fun EnglishLearningScreen(
+    onLessonCompleted: () -> Unit = {}
+) {
     val sections = listOf(
         "الحروف", "الأصوات", "الكلمات",
         "الإملاء", "القواعد", "الجمل",
@@ -108,25 +129,25 @@ fun EnglishLearningScreen() {
     var grammarMessage by remember { mutableStateOf("") }
 
     val grammarQuestions = listOf(
-        Triple("I ___ a student.", "am", "أنا طالب."),
-        Triple("She ___ happy.", "is", "هي سعيدة."),
-        Triple("They ___ friends.", "are", "هم أصدقاء."),
-        Triple("He ___ a book.", "has", "هو لديه كتاب."),
-        Triple("We ___ football.", "play", "نحن نلعب كرة القدم.")
+        EnglishGrammarQuestion("I ___ a student.", "am", "أنا طالب."),
+        EnglishGrammarQuestion("She ___ happy.", "is", "هي سعيدة."),
+        EnglishGrammarQuestion("They ___ friends.", "are", "هم أصدقاء."),
+        EnglishGrammarQuestion("He ___ a book.", "has", "هو لديه كتاب."),
+        EnglishGrammarQuestion("We ___ football.", "play", "نحن نلعب كرة القدم.")
     )
 
     val sentences = listOf(
-        Triple(
+        EnglishSentence(
             listOf("I", "love", "my", "school"),
             "I love my school.",
             "أنا أحب مدرستي."
         ),
-        Triple(
+        EnglishSentence(
             listOf("This", "is", "a", "book"),
             "This is a book.",
             "هذا كتاب."
         ),
-        Triple(
+        EnglishSentence(
             listOf("She", "is", "my", "friend"),
             "She is my friend.",
             "هي صديقتي."
@@ -135,25 +156,25 @@ fun EnglishLearningScreen() {
 
     var sentenceIndex by remember { mutableIntStateOf(0) }
     var sentenceChoices by remember {
-        mutableStateOf(sentences[0].first.shuffled())
+        mutableStateOf(sentences[0].words.shuffled())
     }
     var sentenceAnswer by remember { mutableStateOf(listOf<String>()) }
     var sentenceMessage by remember { mutableStateOf("") }
 
     val stories = listOf(
-        Triple(
+        EnglishStory(
             "My Family",
             "I have a small family. I love my father and mother. I have one brother. We are happy.",
-            "I love my father and mother.",
+            "I have a small family.",
             "أنا أحب أبي وأمي."
         ),
-        Triple(
+        EnglishStory(
             "My School",
             "I go to school every morning. I meet my friends. I read books and learn English.",
             "I go to school every morning.",
             "أذهب إلى المدرسة كل صباح."
         ),
-        Triple(
+        EnglishStory(
             "My Cat",
             "I have a cat. It is small and white. It likes milk. I love my cat.",
             "I have a cat.",
@@ -200,7 +221,6 @@ fun EnglishLearningScreen() {
             .fillMaxSize()
             .padding(16.dp)
     ) {
-
         Text(
             "🇬🇧 English School",
             fontSize = 26.sp,
@@ -233,7 +253,6 @@ fun EnglishLearningScreen() {
         Spacer(Modifier.height(12.dp))
 
         when (section) {
-
             "الحروف" -> {
                 Text("English Alphabet", fontSize = 20.sp)
 
@@ -417,12 +436,17 @@ fun EnglishLearningScreen() {
 
                     Button(
                         onClick = {
-                            spellingMessage =
-                                if (spellingAnswer.trim().equals(word.word, true)) {
-                                    "Excellent! إجابة صحيحة ⭐"
-                                } else {
-                                    "Try again! حاول مرة أخرى."
+                            val correct = spellingAnswer.trim()
+                                .equals(word.word, true)
+
+                            spellingMessage = if (correct) {
+                                if (spellingMessage != "Excellent! إجابة صحيحة ⭐") {
+                                    onLessonCompleted()
                                 }
+                                "Excellent! إجابة صحيحة ⭐"
+                            } else {
+                                "Try again! حاول مرة أخرى."
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -468,8 +492,8 @@ fun EnglishLearningScreen() {
                             .padding(vertical = 10.dp)
                     ) {
                         Column(Modifier.padding(18.dp)) {
-                            Text(question.first, fontSize = 25.sp)
-                            Text(question.third, fontSize = 18.sp)
+                            Text(question.sentence, fontSize = 25.sp)
+                            Text(question.translation, fontSize = 18.sp)
                         }
                     }
 
@@ -484,13 +508,18 @@ fun EnglishLearningScreen() {
                     options.forEach { option ->
                         OutlinedButton(
                             onClick = {
-                                grammarAnswer = option
-                                grammarMessage =
-                                    if (option == question.second) {
-                                        "Correct! إجابة صحيحة ⭐"
-                                    } else {
-                                        "Try again! حاول مرة أخرى."
-                                    }
+                                if (grammarAnswer != question.answer) {
+                                    grammarAnswer = option
+                                    grammarMessage =
+                                        if (option == question.answer) {
+                                            if (grammarMessage != "Correct! إجابة صحيحة ⭐") {
+                                                onLessonCompleted()
+                                            }
+                                            "Correct! إجابة صحيحة ⭐"
+                                        } else {
+                                            "Try again! حاول مرة أخرى."
+                                        }
+                                }
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -527,7 +556,7 @@ fun EnglishLearningScreen() {
                     Text("Sentence Building - تكوين الجمل", fontSize = 21.sp)
 
                     Text(
-                        sentence.third,
+                        sentence.translation,
                         modifier = Modifier.padding(vertical = 10.dp),
                         fontSize = 18.sp
                     )
@@ -550,7 +579,7 @@ fun EnglishLearningScreen() {
                         val countSelected =
                             sentenceAnswer.count { it == word }
                         val countAvailable =
-                            sentence.first.count { it == word }
+                            sentence.words.count { it == word }
 
                         if (countSelected < countAvailable) {
                             OutlinedButton(
@@ -569,12 +598,16 @@ fun EnglishLearningScreen() {
 
                     Button(
                         onClick = {
-                            sentenceMessage =
-                                if (sentenceAnswer == sentence.first) {
-                                    "Excellent! جملة صحيحة ⭐"
-                                } else {
-                                    "Try again! حاول مرة أخرى."
+                            val correct = sentenceAnswer == sentence.words
+
+                            sentenceMessage = if (correct) {
+                                if (sentenceMessage != "Excellent! جملة صحيحة ⭐") {
+                                    onLessonCompleted()
                                 }
+                                "Excellent! جملة صحيحة ⭐"
+                            } else {
+                                "Try again! حاول مرة أخرى."
+                            }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -588,7 +621,7 @@ fun EnglishLearningScreen() {
                             sentenceIndex =
                                 (sentenceIndex + 1) % sentences.size
                             sentenceChoices =
-                                sentences[sentenceIndex].first.shuffled()
+                                sentences[sentenceIndex].words.shuffled()
                             sentenceAnswer = emptyList()
                             sentenceMessage = ""
                         },
@@ -626,15 +659,15 @@ fun EnglishLearningScreen() {
                     ) {
                         Column(Modifier.padding(18.dp)) {
                             Text(
-                                story.first,
+                                story.title,
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(Modifier.height(10.dp))
-                            Text(story.second, fontSize = 19.sp)
+                            Text(story.text, fontSize = 19.sp)
                             Spacer(Modifier.height(12.dp))
                             Text(
-                                "الترجمة: ${story.fourth}",
+                                "الترجمة: ${story.translation}",
                                 fontSize = 17.sp
                             )
                         }
@@ -657,12 +690,17 @@ fun EnglishLearningScreen() {
 
                     Button(
                         onClick = {
-                            storyMessage =
-                                if (storyAnswer.trim().equals(story.third, true)) {
-                                    "Well done! أحسنت ⭐"
-                                } else {
-                                    "Read again! اقرأ القصة مرة أخرى."
+                            val correct = storyAnswer.trim()
+                                .equals(story.firstSentence, true)
+
+                            storyMessage = if (correct) {
+                                if (storyMessage != "Well done! أحسنت ⭐") {
+                                    onLessonCompleted()
                                 }
+                                "Well done! أحسنت ⭐"
+                            } else {
+                                "Read again! اقرأ القصة مرة أخرى."
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
